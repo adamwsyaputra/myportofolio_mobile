@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/models/experience.dart';
+import 'package:myportofolio_mobile/screens/experience_list_screen.dart';
 import 'package:myportofolio_mobile/services/api_client.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/utils/form_validators.dart';
@@ -140,6 +141,19 @@ class _ExperienceFormPageState extends State<ExperienceFormPage> {
               ),
             ),
             actions: [
+              if (!_isEditing)
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(dialogContext);
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const ExperienceListScreen(),
+                      ),
+                    );
+                  },
+                  child: const Text('Lihat Daftar'),
+                ),
               TextButton(
                 onPressed: () {
                   Navigator.pop(dialogContext);
