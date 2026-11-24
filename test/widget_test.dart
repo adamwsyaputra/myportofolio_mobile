@@ -430,7 +430,7 @@ void main() {
   );
 
   testWidgets(
-    'Symmetrical 6-card homepage and drawer render cleanly on 360x800 narrow phone viewport',
+    'Symmetrical homepage with dynamic Login/Logout card and drawer render cleanly on 360x800 narrow phone viewport',
     (WidgetTester tester) async {
       tester.view.physicalSize = const Size(360, 800);
       tester.view.devicePixelRatio = 1.0;
@@ -445,7 +445,35 @@ void main() {
       expect(find.text('Lihat Pengalaman'), findsOneWidget);
       expect(find.text('Tambah Pengalaman'), findsOneWidget);
       expect(find.text('Login'), findsOneWidget);
+      expect(find.text('Logout'), findsNothing);
+
+      // Tapping dynamic Login opens LoginScreen and switches card to Logout
+      await _scrollAndTap(tester, find.text('Login'));
+      await tester.pumpAndSettle();
+      expect(find.byType(LoginScreen), findsOneWidget);
+
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Username'),
+        'admin',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Password'),
+        'secret',
+      );
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Login'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(MyHomePage), findsOneWidget);
       expect(find.text('Logout'), findsOneWidget);
+      expect(find.text('Login'), findsNothing);
+
+      // Tapping dynamic Logout logs out and switches card back to Login
+      await _scrollAndTap(tester, find.text('Logout'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Berhasil logout!'), findsOneWidget);
+      expect(find.text('Login'), findsOneWidget);
+      expect(find.text('Logout'), findsNothing);
 
       // Drawer navigation to View Experience and back Home
       tester.state<ScaffoldState>(find.byType(Scaffold)).openDrawer();

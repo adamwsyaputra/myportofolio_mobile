@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:myportofolio_mobile/services/auth_state.dart';
 import 'package:myportofolio_mobile/widgets/left_drawer.dart';
 import 'package:myportofolio_mobile/widgets/project_card.dart';
+import 'package:provider/provider.dart';
 
 /// Main menu page displaying the portfolio owner's identity and action buttons.
 class MyHomePage extends StatelessWidget {
@@ -15,12 +17,15 @@ class MyHomePage extends StatelessWidget {
     ItemHomepage("Tambah Proyek", Icons.add_circle, Colors.green),
     ItemHomepage("Lihat Pengalaman", Icons.work, Colors.orange),
     ItemHomepage("Tambah Pengalaman", Icons.work_history, Colors.teal),
-    ItemHomepage("Login", Icons.login, Colors.indigo),
-    ItemHomepage("Logout", Icons.logout, Colors.red),
   ];
 
   @override
   Widget build(BuildContext context) {
+    final isLoggedIn = context.watch<AuthState>().isLoggedIn;
+    final authItem = isLoggedIn
+        ? ItemHomepage('Logout', Icons.logout, Colors.red)
+        : ItemHomepage('Login', Icons.login, Colors.indigo);
+
     return Scaffold(
       appBar: AppBar(
         title: const Text(
@@ -76,10 +81,7 @@ class MyHomePage extends StatelessWidget {
                     ),
                     GridView.count(
                       primary: false,
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 16,
-                        horizontal: 8,
-                      ),
+                      padding: const EdgeInsets.fromLTRB(8, 16, 8, 10),
                       crossAxisSpacing: 10,
                       mainAxisSpacing: 10,
                       crossAxisCount: 2,
@@ -88,6 +90,16 @@ class MyHomePage extends StatelessWidget {
                       children: items.map((ItemHomepage item) {
                         return ItemCard(item);
                       }).toList(),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(minHeight: 80),
+                          child: ItemCard(authItem),
+                        ),
+                      ),
                     ),
                   ],
                 ),
