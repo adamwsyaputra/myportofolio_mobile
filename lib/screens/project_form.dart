@@ -104,7 +104,7 @@ class _ProjectFormPageState extends State<ProjectFormPage> {
       );
     } on ApiException catch (e) {
       if (!mounted) return;
-      if (e.statusCode == 401) {
+      if (e.isAuthFailure) {
         await context.read<AuthState>().logout();
         if (!mounted) return;
         ScaffoldMessenger.of(context)
