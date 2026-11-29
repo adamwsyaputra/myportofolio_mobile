@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:myportofolio_mobile/screens/experience_form.dart';
+import 'package:myportofolio_mobile/screens/experience_list_screen.dart';
+import 'package:myportofolio_mobile/screens/login_screen.dart';
 import 'package:myportofolio_mobile/screens/project_form.dart';
 import 'package:myportofolio_mobile/screens/project_list_screen.dart';
 import 'package:myportofolio_mobile/services/auth_state.dart';
@@ -30,6 +32,27 @@ class ItemCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         onTap: () async {
           final messenger = ScaffoldMessenger.of(context);
+
+          if (item.name == 'Login') {
+            final authState = context.read<AuthState>();
+            if (authState.isLoggedIn) {
+              messenger
+                ..hideCurrentSnackBar()
+                ..showSnackBar(
+                  SnackBar(
+                    backgroundColor: item.color,
+                    behavior: SnackBarBehavior.floating,
+                    content: const Text('Kamu sudah login.'),
+                  ),
+                );
+            } else {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const LoginScreen()),
+              );
+            }
+            return;
+          }
 
           if (item.name == 'Logout') {
             final authState = context.read<AuthState>();
@@ -86,8 +109,18 @@ class ItemCard extends StatelessWidget {
               context,
               MaterialPageRoute(builder: (context) => const ProjectFormPage()),
             );
+          } else if (item.name == 'Lihat Pengalaman' ||
+              item.name == 'View Experience') {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const ExperienceListScreen(),
+              ),
+            );
           } else if (item.name == 'Tambah Pengalaman' ||
               item.name == 'Add Experience') {
+            final loggedIn = await ensureLoggedIn(context);
+            if (!loggedIn || !context.mounted) return;
             Navigator.push(
               context,
               MaterialPageRoute(
